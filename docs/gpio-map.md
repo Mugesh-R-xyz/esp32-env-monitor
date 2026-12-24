@@ -45,8 +45,8 @@ That is the whole analog budget. Nothing else in the project may take an ADC1 pi
 | Rain | 35 | analog in | ADC1, input only is fine |
 | MQ-2 A0 | 36 | analog in | ADC1, input only is fine. The module's own comparator drives its D0 pin, which is not used |
 | Spare | 39 | analog in | ADC1, kept free for a calibration or a sixth sensor |
-| MPU6050 SDA | 21 | I2C | Default ESP32 I2C data pin, 3.3 V |
-| MPU6050 SCL | 22 | I2C | Default ESP32 I2C clock pin |
+| MPU6050 SDA | 21 | I2C | Default ESP32 I2C data pin, 3.3 V. Answered at 0x68 on the I2C scan |
+| MPU6050 SCL | 22 | I2C | Default ESP32 I2C clock pin. Both are on the edge of the base opposite the analog pins |
 | SPI SCK | 18 | SPI clock | VSPI clock, shared by RC522 and nRF24L01 when they are added |
 | SPI MISO | 19 | SPI data in | VSPI MISO, shared |
 | SPI MOSI | 23 | SPI data out | VSPI MOSI, shared |
@@ -74,6 +74,7 @@ Two things in that line cost time on Day 2 and are worth knowing before wiring a
 
 - The four analog pins sit next to each other but out of numerical order. Going down the edge you meet **P33, then P32, then P35, then P34**. The soil probe that belongs on GPIO 34 is the fourth of the four, not the second.
 - **SVN and SVP are GPIO 39 and GPIO 36**, the last two ADC1 pins. They are not a separate numbering scheme and they are not spare pins; they are the spare analog channel and the MQ-2 channel in the table above.
+- **P21 and P22 are not in that run at all.** The I2C pair is on the opposite edge of the base, so it has to be found by label over there rather than by counting down from the analog pins. P27, P26 and P25 are in the right-edge run and are the LED and buzzer pins.
 
 Nothing on the base is a second controller. It is a passive breakout with several rows of sockets per side, so it can take two board widths. Only one row lines up with the board's pins; the others are dead air, which means a pin can look fully seated while touching nothing. Seat the board firmly in one row and read the labels next to it.
 
@@ -82,4 +83,5 @@ Nothing on the base is a second controller. It is a passive breakout with severa
 - Every GPIO is 3.3 V logic and is not 5 V tolerant. A 5 V signal on a GPIO damages the pin, sometimes the chip.
 - A GPIO can source or sink about 40 mA absolute maximum, and the whole chip has a lower combined limit. The 220 ohm LED resistors keep each LED at about 6 mA.
 - Sensor modules powered from the 3V3 pin share that regulator's budget. The MQ-2 heater is the one module that cannot live there.
+- Take a module's supply from the base's dedicated **3V3** pin, in the small three-pin header next to 5V and GND. That pin is 3.3 V whatever the supply jumper does. The red rail's voltage depends on a jumper position nobody has confirmed by eye, so it is not a supply to hang a sensor on.
 - One 5 V source at a time. USB into the expansion base while the dev board's own USB port is also connected puts two regulators on the same rail.

@@ -26,6 +26,12 @@ The LDR did not come up. GPIO 32 reads 0 uncovered, 0 covered and 0 with the pin
 - Sketch reads WHO_AM_I, then accelerometer and gyroscope, then computes tilt angles and a vibration magnitude.
 - **Exit criterion:** WHO_AM_I returns 0x68, tilt follows the board being tipped, and tapping the table produces a vibration spike above the resting noise.
 
+**Outcome, 24 Dec 2026.** The sensor answered the I2C scan at 0x68, with SDA on GPIO 21 and SCL on GPIO 22 and VCC taken from the base's dedicated 3V3 pin rather than the jumper-selected red rail. The tilt and vibration sketch then ran: tilt settles within a few degrees of zero with the board flat, follows the board when it is tipped, and holds when it is held at an angle. A tap pushes the vibration reading past 0.1 against a resting 0.07 to 0.08, and a hard shake reaches 1.020, which is 2 g.
+
+The exit criterion is met with one difference: the address was confirmed by the scanner rather than by a WHO_AM_I read inside the running sketch. The committed sketch now reads WHO_AM_I at startup as well, and refuses to run if it is not 0x68.
+
+Two things carry into Day 4. The gyroscope sits at 500 to 1000 raw counts with the board still, not at zero, so the sketch measures that offset at startup and subtracts it; the corrected value is what a threshold belongs on. And the tilt angles are only valid on a still board, since the shake test drove them past 100 degrees with no physical angle behind it. The baselines are in `docs/calibration.md`, and the firmware is in `firmware/day3_i2c_scanner/` and `firmware/day3_mpu6050/`.
+
 ## Day 4: MQ-2, thresholds and the alert state machine
 
 - MQ-2 A0 to GPIO 36, module powered from 3V3 for now. Warm-up of a few minutes before readings mean anything.
