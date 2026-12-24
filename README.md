@@ -4,15 +4,17 @@ An ESP32 node that reads soil moisture at two points, rainfall, gas, light and m
 
 ## Status
 
-Stage 1 (hardware verification and the Day 1 alert test) is in progress.
+Stage 2 (sensor integration) is under way. Soil and rain are wired, measured and calibrated. The LDR is parked with an open fault.
 
 | Item | State |
 | --- | --- |
 | Day 1 firmware (green LED, red LED, passive buzzer) | Written, not yet confirmed running on hardware |
-| Board bring-up | In progress on the older 30-pin board. The new 38-pin boards still have a USB / COM port problem |
-| Sensor stages (Day 2 onwards) | Not started |
+| Board bring-up | Working on a 38-pin board in the expansion base, port COM4. See `docs/board-bringup.md` |
+| Day 2 analog sensors | Three of four channels measured. Soil A, Soil B and rain work, with dry and wet values recorded in `docs/calibration.md` |
+| LDR on GPIO 32 | Parked. Reads 0 in every condition, so the fault is on the LDR side, not the pin |
+| Sensor stages (Day 3 onwards) | Not started |
 
-Nothing in the sensor stages has been wired yet. Treat everything below the Day 1 section as the intended design, not as measured fact.
+The soil, rain and LDR wiring has been exercised on hardware, and the numbers in `docs/calibration.md` are measured rather than designed. The gas sensor, the MPU6050, the thresholds and the dashboard are still intended design only.
 
 ## Hardware
 
@@ -43,10 +45,10 @@ All numbers are GPIO numbers, not silkscreen labels. The 30-pin and 38-pin board
 | Green LED | 25 | digital out | 220 ohm in series, anode to the resistor |
 | Red LED | 26 | digital out | 220 ohm in series, anode to the resistor |
 | Buzzer | 27 | digital out, `tone()` | Passive buzzer |
-| LDR | 32 | analog in, `INPUT_PULLUP` | Bare LDR between GPIO 32 and GND, internal ~45 k pull-up is the divider |
-| Soil A | 33 | analog in | |
-| Soil B | 34 | analog in, input only | No internal pull-up |
-| Rain | 35 | analog in, input only | No internal pull-up |
+| LDR | 32 | analog in, `INPUT_PULLUP` | Bare LDR between GPIO 32 and GND, internal ~45 k pull-up is the divider. **Not working yet, see the calibration log** |
+| Soil A | 33 | analog in | Dry 4035, wet 2705 |
+| Soil B | 34 | analog in, input only | No internal pull-up. Dry 4095, wet 2465 |
+| Rain | 35 | analog in, input only | No internal pull-up. Dry about 1550, wet about 3950, rises when wet |
 | MQ-2 A0 | 36 | analog in, input only | Module run at 3.3 V for now, see the feasibility notes |
 | Spare analog | 39 | analog in, input only | No internal pull-up |
 | MPU6050 SDA | 21 | I2C data | 3.3 V, address 0x68 |
@@ -67,7 +69,9 @@ docs/feasibility.md           whether the project works with the parts on hand, 
 docs/gpio-map.md              pin allocation and the ADC2 / Wi-Fi reasoning
 docs/stage-plan.md            the six-day build plan and its exit criteria
 docs/board-bringup.md         Stage 1 board bring-up notes and the USB / COM port problem
+docs/calibration.md           measured readings per channel, and the open items behind them
 firmware/day1_leds_buzzer/    Day 1 sketch and its wiring notes
+firmware/day2_analog_sensors/ Day 2 sketch, wiring notes and the measured readings
 ```
 
 ## Building and flashing
@@ -94,6 +98,8 @@ git push -u origin main
 ## Known limitations
 
 - The MQ-2 runs at 3.3 V for now, so its heater is under temperature and the readings are useful as a trend, not as calibrated ppm.
-- The LDR uses the ESP32's internal pull-up instead of a 10 k resistor, so the light reading is nonlinear and only good for a bright / dark threshold.
+- The LDR uses the ESP32's internal pull-up instead of a 10 k resistor, so the light reading is nonlinear and only good for a bright / dark threshold. It is also not working at all yet: GPIO 32 reads 0 in every condition and the fault is still open.
+- The percentages the Day 2 sketch prints are two-point maps from one dry and one wet reading, not real moisture content. The soil probes also corrode and drift if they are left powered in wet soil.
+- The base's 5V / 3.3V jumper position has never been confirmed by eye, so the base's output voltage is unverified.
 - No breadboard, so the LED and buzzer circuits are soldered or twisted assemblies rather than a plug-in build.
 - The nRF24L01 wireless extension is out of scope while there is only one module.
