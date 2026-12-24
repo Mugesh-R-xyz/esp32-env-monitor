@@ -6,8 +6,8 @@ Notes from getting a board to talk to the laptop. Kept because the same symptoms
 
 Two kinds of board are in the box:
 
-- An older **30-pin** board (ZY-ESP32 module markings) that already appears as a COM port on the laptop. This is the one being used for bring-up.
-- Several **38-pin** boards that have not yet produced a usable COM port.
+- An older **30-pin** board (ZY-ESP32 module markings) that appeared as a COM port on the laptop straight away. This was the board used for the first bring-up.
+- Several **38-pin** boards that did not initially produce a usable COM port. One of them does now; see the update further down.
 
 The 30-pin board does not fit the purple expansion base, which is laid out for 38 pins. It runs from its own micro-USB cable, sitting on the desk.
 
@@ -44,6 +44,19 @@ Order of checks:
 2. Upload.
 3. If it fails with a connect or timeout error: hold **BOOT**, tap **EN**, release **BOOT**, then upload again. Plenty of these clones do not auto-reset, so the upload fails while the port is perfectly healthy.
 
+## Update: a 38-pin board in the base does work
+
+By 24 Dec 2026 a 38-pin board seated in the purple expansion base was uploading and running, on **COM4**, with the cable in the dev board's own USB port and the base sitting under it unpowered from its own supply. So the COM port problem was the cable or the socket, not the 38-pin boards as a family, and the base is a usable mount for them.
+
+Two things about the base that were learned the hard way:
+
+- Its silkscreen runs out of order. The right edge reads `5V CMD SD3 SD2 P13 P12 P14 P27 P26 P25 P33 P32 P35 P34 SVN SVP EN`, so the four analog pins appear as 33, 32, 35, 34. See `gpio-map.md`.
+- It has several rows of sockets per side so it can take two board widths, and only one row lines up with the board. A pin can look seated and be touching nothing, which reads as a sensor that is wired but dead.
+
+## Open: the base's supply jumper
+
+The base has a 5V / 3.3V selection jumper. Its position has not been confirmed by eye. The sensor modules are being fed from the 3V3 rail regardless, but the base's own output should not be assumed to be 3.3 V until the jumper has actually been looked at.
+
 ## Open at the time of writing
 
-The old 30-pin board is the one being used. Whether a Day 1 sketch has uploaded successfully is not yet confirmed. The new 38-pin boards wait until there is a reason to need more than one.
+A 38-pin board in the base is the board in use. Whether the Day 1 LED and buzzer sketch has been confirmed running is still not recorded; Day 2 analog readings have been confirmed. The older 30-pin board is kept as a spare.

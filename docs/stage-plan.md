@@ -16,6 +16,10 @@ Six working sessions. Each one ends with a test that either passes or does not, 
 - Sketch prints raw counts and a mapped percentage for all four channels every second.
 - **Exit criterion:** covering the LDR drops its reading sharply, a probe in water raises the soil reading, water on the rain board raises its reading, and the numbers return when the stimulus is removed. Record dry-air and wet values for each channel as the first calibration row.
 
+**Outcome, 24 Dec 2026.** Three of four channels passed and were measured. The exit criterion had one thing backwards: a soil probe in water *lowers* its reading, it does not raise it. The rain board does rise when wet. Corrected readings are in `docs/calibration.md` and the firmware is in `firmware/day2_analog_sensors/`.
+
+The LDR did not come up. GPIO 32 reads 0 uncovered, 0 covered and 0 with the pin empty, and the reading changes when the LDR is pulled off, so the pin is fine and the fault is on the LDR side. Parked as an open item rather than dropped, and the sketch has the channel set up with reporting switched off. Light level is the least important channel in the project, so this does not hold up Day 3.
+
 ## Day 3: MPU6050 over I2C
 
 - SDA to GPIO 21, SCL to GPIO 22, VCC to 3V3, GND to GND.

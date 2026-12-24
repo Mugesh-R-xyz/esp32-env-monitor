@@ -62,6 +62,21 @@ The 30-pin and 38-pin boards print different labels next to the same physical pi
 
 Rule for this project: **always wire by GPIO number**, checked against the pinout for the exact board in hand, never by the letter or digit printed on the header. When a new module is added, the GPIO number goes into this table first and the wire follows the table.
 
+### The expansion base's own labels
+
+The purple base carries its own silkscreen, and it does not run in numerical order. The right edge reads, top to bottom:
+
+```
+5V  CMD  SD3  SD2  P13  P12  P14  P27  P26  P25  P33  P32  P35  P34  SVN  SVP  EN
+```
+
+Two things in that line cost time on Day 2 and are worth knowing before wiring again:
+
+- The four analog pins sit next to each other but out of numerical order. Going down the edge you meet **P33, then P32, then P35, then P34**. The soil probe that belongs on GPIO 34 is the fourth of the four, not the second.
+- **SVN and SVP are GPIO 39 and GPIO 36**, the last two ADC1 pins. They are not a separate numbering scheme and they are not spare pins; they are the spare analog channel and the MQ-2 channel in the table above.
+
+Nothing on the base is a second controller. It is a passive breakout with several rows of sockets per side, so it can take two board widths. Only one row lines up with the board's pins; the others are dead air, which means a pin can look fully seated while touching nothing. Seat the board firmly in one row and read the labels next to it.
+
 ## Electrical notes
 
 - Every GPIO is 3.3 V logic and is not 5 V tolerant. A 5 V signal on a GPIO damages the pin, sometimes the chip.
