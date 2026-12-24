@@ -22,6 +22,25 @@ Notes on the numbers:
 - The rain channel's dry figure is the least trustworthy in the table. It comes from the run before the sensors were confirmed wired, so it may be a floating pin rather than a real dry reading. Re-measure on a dry board before setting a Day 4 threshold from it.
 - Readings wander by 20 to 40 counts from sample to sample with nothing touching them. That is the ADC, not the sensor. Average before comparing against a threshold.
 
+## Session 2: MPU6050, 24 Dec 2026
+
+**Setup:** the same 38-pin board in the expansion base, same port and Serial Monitor as session 1. MPU6050 VCC from the base's dedicated 3V3 pin, GND to GND, SDA to GPIO 21, SCL to GPIO 22, AD0 left alone so the address stays 0x68. The module sat flat on the desk, then in the hand.
+
+**Method:** the I2C scanner found one device, at 0x68. The tilt and vibration sketch then printed a line five times a second: tilt in degrees, a vibration figure in g, and the magnitude of the three raw gyroscope counts.
+
+| Quantity | Board still and flat | During the test | Unit |
+| --- | --- | --- | --- |
+| Tilt X / Tilt Y | within a few degrees of 0 | past 100 while shaken, back to 0 when still | degrees |
+| VIB | 0.07 to 0.08 | 0.25 to 0.8 while shaken, 1.020 at the peak | g, distance from 1 g |
+| GYRO | 500 to 1000 | 12,000 to 33,000 | raw counts, magnitude of the three axes |
+
+Notes on the numbers:
+
+- VIB at rest is not zero. 0.07 to 0.08 is the sensor's own offset plus whatever the desk is doing, and it is the floor any tap threshold has to clear. A tap that does not push VIB past about 0.1 cannot be told apart from a still board.
+- 1.020 is 2 g. The total acceleration reached twice gravity during the shake, which is what a hand shake should produce.
+- GYRO at rest is 500 to 1000 raw counts, roughly 4 to 8 deg/s, and it is not rotation. Every cheap MPU6050 has a fixed offset on each axis. The sketch averages 200 samples at startup with the board still, prints the offset, and subtracts it from every reading after that. Day 4 has to threshold the corrected value; an uncorrected gyro never sits still.
+- Tilt is accelerometer-only, so it is only meaningful on a still board. While the board was being shaken the sketch printed TILT_X 140.4, an angle nothing physical produced. Day 4 should not raise a tilt alarm during a vibration event.
+
 ## How the sketch uses these numbers
 
 Each channel is mapped linearly from its dry count to its wet count and reported as a percentage, clamped at both ends. The constants live at the top of `firmware/day2_analog_sensors/day2_analog_sensors.ino` and are named `SOIL_A_DRY` and so on.
@@ -29,6 +48,8 @@ Each channel is mapped linearly from its dry count to its wet count and reported
 A percentage here means "how far from dry towards wet", not soil water content in any physical unit. Two points do not give a real moisture curve, and the resistive probes drift as they corrode. It is a usable relative reading and nothing more.
 
 One consequence of the clamp: a soil channel that has lost its probe reads 0, which is past the wet end, so it reports 100% and looks like wet soil. The percentage alone cannot tell a very wet probe from a disconnected one. The Day 4 state machine needs to treat a pinned reading as a fault, the same way the LDR's stuck-at-0 is being treated here.
+
+The MPU6050 sketch maps nothing to a percentage. It converts raw counts to g and to degrees at fixed full-scale ranges, and it treats the gyroscope's resting offset as a measured constant rather than as a property of the sensor. The two numbers Day 4 needs from session 2 are the VIB floor, about 0.08, and the fact that the gyro reading is only usable after its bias has been removed.
 
 ## Open: the LDR on GPIO 32
 
@@ -45,5 +66,6 @@ The expansion base has a 5V / 3.3V selection jumper. Its position was never conf
 ## Next
 
 - Re-measure the rain channel dry, on a dry board, with the sensor confirmed wired.
-- Settle the LDR with the 220 ohm test, or leave it parked and move to Day 3.
-- Day 4 thresholds get set from the rows above, with the raw count each threshold was chosen from written down beside it.
+- Settle the LDR with the 220 ohm test, or leave it parked.
+- Day 4 thresholds get set from the rows above, with the raw count each threshold was chosen from written down beside it. The vibration threshold has to clear the 0.08 resting floor, and the gyro threshold belongs on the bias-corrected figure.
+- Re-run the gyro bias measurement whenever the board moves to a different surface or a different supply, since the offset is not a constant.
